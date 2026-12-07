@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import type { Lang, T, Person as P } from '../data/site';
+import { practice, team } from '../data/site';
+import { r, personPath } from '../data/i18n';
+
+interface Props { lang: Lang; person: P }
+const { lang, person: p } = Astro.props;
+const t = (o: T) => o[lang];
+const L = {
+  way: { nl: 'Werkwijze', en: 'How she works' },
+  focus: { nl: 'Specialisaties', en: 'Specialisms' },
+  edu: { nl: 'Opleiding en cursussen', en: 'Training and courses' },
+  reg: { nl: 'Registraties', en: 'Registrations' },
+  big: { nl: 'Controleer in het BIG-register', en: 'Check the BIG register' },
+  linkedin: { nl: `${p.first} op LinkedIn`, en: `${p.first} on LinkedIn` },
+  other: { nl: 'Ook in de praktijk', en: 'Also at the practice' },
+};
+const other = team.find((x) => x.slug !== p.slug)!;
+const crumbs = [
+  { name: lang === 'nl' ? 'Therapeuten' : 'Therapists', href: r('team', lang) },
+  { name: p.name, href: personPath(p, lang) },
+];
+const schema = [
+  {
+    '@type': 'Person',
+    '@id': `${practice.url}/team/${p.slug}/#persoon`,
+    name: p.name,
+    jobTitle: p.role[lang],
+    worksFor: { '@id': `${practice.url}/#praktijk` },
+    knowsAbout: p.focus.map((f) => f[lang]),
+    sameAs: p.linkedin ? [p.linkedin] : [],
+  },
+];
+---
+<Base lang={lang} title={`${p.name}, ${lang === 'nl' ? 'fysiotherapeut Utrecht' : 'physiotherapist Utrecht'}`} description={`${p.name}: ${p.role[lang].toLowerCase()} ${lang === 'nl' ? 'bij' : 'at'} Fysiotherapie Wilhelminapark, Koningslaan 61 Utrecht. ${p.focus.map((f) => f[lang]).slice(0, 3).join(', ')}.`} crumbs={crumbs} schema={schema} closePhoto="kamer-leeg">
+  <PageHero lang={lang} h1={p.name} lede={`${p.role[lang]}. ${p.bio[0][lang]}`} photo={{ name: p.photo, alt: `${p.name}` }} />
+  <section class="section section--s" aria-labelledby="way-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="way-h" class="h-section">{t(L.way)}</h2></div>
+      <div class="split__main prose">{p.bio.slice(1).map((b) => <p>{b[lang]}</p>)}</div>
+    </div>
+  </section>
+  <section class="section section--s section--paper2" aria-labelledby="focus-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="focus-h" class="h-section">{t(L.focus)}</h2></div>
+      <ul class="split__main steps">{p.focus.map((f) => <li><p>{f[lang]}</p></li>)}</ul>
+    </div>
+  </section>
+  <section class="section section--s" aria-labelledby="edu-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="edu-h" class="h-section">{t(L.edu)}</h2></div>
+      <div class="split__main stack-lg">
+        <dl class="dl">
+          {p.education.map((e) => (<Fragment><dt>{e.year || (lang === 'nl' ? 'Cursus' : 'Course')}</dt><dd>{e.what}</dd></Fragment>))}
+        </dl>
+        <h3 class="h-title">{t(L.reg)}</h3>
+        <ul class="tags">{p.registers.map((x) => <li><span>{x[lang]}</span></li>)}</ul>
+        <p class="stack">
+          <a class="link" href="https://zoeken.bigregister.nl/" rel="noopener">{t(L.big)}</a>
+          {p.linkedin && <Fragment><br /><a class="link" href={p.linkedin} rel="noopener">{t(L.linkedin)}</a></Fragment>}
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--s section--sky" aria-labelledby="other-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="other-h" class="h-title">{t(L.other)}</h2></div>
+      <p class="split__main"><a class="link h-title" href={personPath(other, lang)}>{other.name}</a><br /><span class="muted">{other.role[lang]}</span></p>
+    </div>
+  </section>
+</Base>

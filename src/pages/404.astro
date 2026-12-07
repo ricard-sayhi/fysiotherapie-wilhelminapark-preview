@@ -1,0 +1,24 @@
+---
+// The designed 404: the empty treatment room. Bilingual, because a lost visitor may be on either side.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Roll from '../components/Roll.astro';
+import { r } from '../data/i18n';
+---
+<Base lang="nl" title="Pagina niet gevonden" description="Deze pagina bestaat niet (meer). Ga naar de klachten, maak een afspraak of bel de praktijk." noindex>
+  <section class="lost" aria-labelledby="lost-h">
+    <div class="container grid lost__grid">
+      <div class="lost__text" data-enter>
+        <h1 id="lost-h" class="h-display">Deze kamer is leeg</h1>
+        <p class="lead">De pagina die u zocht bestaat niet (meer). Misschien staat hij nog op de oude website-indeling.</p>
+        <div class="actions">
+          <a class="btn" href={r('complaints', 'nl')}><Roll text="Bekijk de klachten" /></a>
+          <a class="btn btn--line" href={r('book', 'nl')}><Roll text="Maak een afspraak" /></a>
+          <a class="link" href={r('home', 'en')} lang="en" style="align-self:center">English home page</a>
+        </div>
+        <p class="muted" lang="en">This page does not exist (any more).</p>
+      </div>
+      <div class="lost__media"><Photo name="kamer-leeg" alt="De lege behandelkamer in het ochtendlicht" priority sizes="(max-width: 960px) 100vw, 40vw" widths={[480, 720, 960]} attrs={{ 'data-sash': true }} /></div>
+    </div>
+  </section>
+</Base>

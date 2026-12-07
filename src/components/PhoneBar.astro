@@ -1,0 +1,10 @@
+---
+import type { Lang } from '../data/site';
+import { r, ui } from '../data/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<nav class="actionbar phonebar" data-phonebar aria-label={lang === 'nl' ? 'Snel contact' : 'Quick contact'}>
+  <a class="btn btn--line" href="tel:+31627593145">{ui.phoneBar.call[lang]}</a>
+  <a class="btn" href={r('book', lang)}>{ui.book[lang]}</a>
+</nav>

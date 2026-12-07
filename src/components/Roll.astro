@@ -1,0 +1,8 @@
+---
+// The sash roll: on hover the label lifts one line and a copy rises from below the sill.
+// The copy is CSS generated content with empty alt text, so the DOM and the accessible name
+// hold the label once.
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="roll" data-text={text}><span>{text}</span></span>

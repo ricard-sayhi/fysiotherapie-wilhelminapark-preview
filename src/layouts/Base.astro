@@ -1,0 +1,146 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import type { Lang, PhotoKey } from '../data/site';
+import { practice, hours, team } from '../data/site';
+import { twin, ui, r } from '../data/i18n';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PhoneBar from '../components/PhoneBar.astro';
+import '../styles/site.css';
+
+export type Crumb = { name: string; href: string };
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  home?: boolean;
+  close?: boolean;
+  closePhoto?: PhotoKey;
+}
+const { lang, title, description, crumbs = [], schema = [], noindex = false, home = false, close = true, closePhoto } = Astro.props;
+const site = Astro.site ?? new URL(practice.url);
+const path = Astro.url.pathname;
+const canonical = new URL(path, site).href;
+const nlHref = new URL(lang === 'nl' ? path : twin(path, 'nl'), site).href;
+const enHref = new URL(lang === 'en' ? path : twin(path, 'en'), site).href;
+const suffix = ` | ${practice.name}`;
+// The full brand suffix where it fits in 60 characters, else the short one, else none (no title is cut in search results).
+const shortSuffix = ' | Wilhelminapark';
+const fullTitle = title.includes(practice.name) || title.includes('Wilhelminapark') ? title
+  : title.length + suffix.length <= 60 ? `${title}${suffix}`
+  : title.length + shortSuffix.length <= 60 ? `${title}${shortSuffix}`
+  : title;
+const desc = description.length > 158 ? description.slice(0, description.lastIndexOf(' ', 155)).replace(/[,.;:]$/, '') + '…' : description;
+const og = new URL('/og.jpg', site).href;
+
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const business = {
+  '@type': ['Physiotherapy', 'MedicalBusiness'],
+  '@id': `${practice.url}/#praktijk`,
+  name: practice.name,
+  url: `${practice.url}/`,
+  image: `${practice.url}/og.jpg`,
+  telephone: '+31627593145',
+  email: practice.email,
+  priceRange: '€50 - €70',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: practice.street,
+    postalCode: practice.postcode,
+    addressLocality: practice.city,
+    addressCountry: 'NL',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: practice.geo.lat, longitude: practice.geo.lng },
+  openingHoursSpecification: hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: days[h.day - 1],
+    opens: h.open,
+    closes: h.close,
+  })),
+  areaServed: { '@type': 'City', name: 'Utrecht' },
+  availableLanguage: ['nl', 'en'], // CLIENT: confirm English-language treatment
+  medicalSpecialty: ['PhysicalTherapy'],
+  employee: team.map((p) => ({ '@id': `${practice.url}/team/${p.slug}/#persoon` })),
+  sameAs: practice.socials.map((s) => s.href),
+};
+const breadcrumb = crumbs.length
+  ? {
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: ui.breadcrumbHome[lang], href: r('home', lang) }, ...crumbs].map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: new URL(c.href, site).href,
+      })),
+    }
+  : null;
+const graph = { '@context': 'https://schema.org', '@graph': [business, ...(breadcrumb ? [breadcrumb] : []), ...schema] };
+---
+<!doctype html>
+<html lang={lang} data-type="service" transition:animate="none" style="overflow-x: clip">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="nl" href={nlHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={nlHref} />
+    <meta name="page-type" content="service" />
+    <meta name="site-kind" content="other" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={practice.name} />
+    <meta property="og:locale" content={lang === 'nl' ? 'nl_NL' : 'en_GB'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/piazzolla-100_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree-300_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      window.__momentsManual = true;
+    </script>
+    <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js" />
+    <link rel="modulepreload" href="/assets/moments/lib.js" />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body style="overflow-x: clip" class={home ? 'is-home' : 'is-inner'}>
+    <Header lang={lang} path={path} />
+    <main id="main">
+      {crumbs.length > 0 && (
+        <nav class="crumbs container" aria-label={lang === 'nl' ? 'Kruimelpad' : 'Breadcrumb'}>
+          <ol>
+            <li><a href={r('home', lang)}>{ui.breadcrumbHome[lang]}</a></li>
+            {crumbs.map((c, i) => (
+              <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <Footer lang={lang} close={close} photo={closePhoto} />
+    <PhoneBar lang={lang} />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

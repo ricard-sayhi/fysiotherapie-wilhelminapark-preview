@@ -1,0 +1,9 @@
+---
+import V from '../../views/Complaint.astro';
+import { complaints } from '../../data/site';
+export function getStaticPaths() {
+  return complaints.map((c) => ({ params: { slug: c.slug.nl }, props: { complaint: c } }));
+}
+const { complaint } = Astro.props;
+---
+<V lang="nl" complaint={complaint} />

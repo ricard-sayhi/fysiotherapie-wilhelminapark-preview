@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import type { Lang, T } from '../data/site';
+import { complaints, team, practice, photoAlt, zwangerFit, dayNames } from '../data/site';
+import { r, complaintPath, personPath } from '../data/i18n';
+import type { Topic as TopicT } from '../data/topics';
+
+interface Props { lang: Lang; topic: TopicT }
+const { lang, topic } = Astro.props;
+const t = (o: T) => o[lang];
+const people = (topic.who ?? []).map((s) => team.find((p) => p.slug === s)!);
+const rel = (topic.related.complaints ?? []).map((s) => complaints.find((c) => c.slug.nl === s)!).filter(Boolean);
+const relRoutes = topic.related.routes ?? [];
+const routeName: Record<string, T> = {
+  zwangerfit: { nl: 'Zwanger-Fit in het Wilhelminapark', en: 'Zwanger-Fit in the Wilhelminapark' },
+  pregnancy: { nl: 'Zwangerschap en bekken', en: 'Pregnancy and pelvis' },
+};
+const crumbs = [{ name: t(topic.crumb), href: r(topic.key, lang) }];
+const schema = [
+  {
+    '@type': 'Service',
+    name: t(topic.h1),
+    description: t(topic.lede),
+    provider: { '@id': `${practice.url}/#praktijk` },
+    areaServed: { '@type': 'City', name: 'Utrecht' },
+    url: new URL(r(topic.key, lang), practice.url).href,
+  },
+];
+const L = {
+  who: { nl: people.length > 1 ? 'Wie het doet' : 'Wie het doet', en: 'Who does it' },
+  rel: { nl: 'Verder lezen', en: 'Read on' },
+  times: { nl: 'Lestijden', en: 'Class times' },
+};
+---
+<Base lang={lang} title={t(topic.title)} description={t(topic.description)} crumbs={crumbs} schema={schema} closePhoto="kamer-breed">
+  <PageHero lang={lang} h1={t(topic.h1)} lede={t(topic.lede)} photo={{ name: topic.photo, alt: photoAlt[topic.photo][lang] }} variant={topic.cover ? 'cover' : 'split'} actions={!topic.external}>
+    {topic.external && (
+      <div class="actions" data-hero-actions>
+        <a class="btn" href={topic.external.href} rel="noopener">{t(topic.external.label)}</a>
+      </div>
+    )}
+  </PageHero>
+
+  {topic.schedule && (
+    <section class="section section--s section--sky" aria-labelledby="times-h">
+      <div class="container grid split">
+        <div class="split__side"><h2 id="times-h" class="h-section">{t(L.times)}</h2></div>
+        <div class="split__main">
+          <ul class="times">
+            {zwangerFit.classes.map((c) => (
+              <li class="times__item">
+                <span class="h-title">{dayNames[lang][c.day]}</span>
+                <span class="h-mega times__when">{c.time}</span>
+                <span>{c.what[lang]}</span>
+                <span class="muted">{c.where[lang]}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="muted small" style="margin-top: var(--space-md)">{lang === 'nl' ? 'Actuele lestijden en aanmelden via zwanger-fit.nl.' : 'Current class times and sign-up at zwanger-fit.nl.'}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {topic.sections.map((s, i) => (
+    <section class="section" aria-labelledby={`s${i}-h`} id={s.id}>
+      <div class="container grid split">
+        <div class="split__side"><h2 id={`s${i}-h`} class="h-section">{t(s.h)}</h2></div>
+        <div class="split__main prose">
+          {s.p.map((p) => <p>{t(p)}</p>)}
+          {s.list && <ul>{s.list.map((x) => <li>{t(x)}</li>)}</ul>}
+          {s.quote && (
+            <figure class="note">
+              <blockquote><p class="h-title">“{t(s.quote.text)}”</p></blockquote>
+              <figcaption class="muted small">{s.quote.by}</figcaption>
+            </figure>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {people.length > 0 && (
+    <section class="section section--paper2" aria-labelledby="who-h">
+      <div class="container grid split">
+        <div class="split__side"><h2 id="who-h" class="h-section">{t(L.who)}</h2></div>
+        <div class="split__main cards-2">
+          {people.map((p) => (
+            <a class="person" href={personPath(p, lang)}>
+              <Photo name={p.photo} alt={photoAlt[p.photo][lang]} sizes="(max-width: 640px) 100vw, 28vw" widths={[480, 720]} />
+              <span class="h-title">{p.name}</span>
+              <span class="muted">{p.role[lang]}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(rel.length > 0 || relRoutes.length > 0) && (
+    <section class="section section--s" aria-labelledby="rel-h">
+      <div class="container grid split">
+        <div class="split__side"><h2 id="rel-h" class="h-title">{t(L.rel)}</h2></div>
+        <ul class="split__main tags">
+          {relRoutes.map((k) => <li><a href={r(k, lang)}>{t(routeName[k])}</a></li>)}
+          {rel.map((c) => <li><a href={complaintPath(c, lang)}>{c.name[lang]}</a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

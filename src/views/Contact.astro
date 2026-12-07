@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Hours from '../components/Hours.astro';
+import Roll from '../components/Roll.astro';
+import type { Lang, T } from '../data/site';
+import { practice, photoAlt } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Contact en route, Koningslaan 61 Utrecht', en: 'Contact and directions, Koningslaan 61 Utrecht' },
+  desc: {
+    nl: 'Adres, telefoon, e-mail en openingstijden van Fysiotherapie Wilhelminapark, Koningslaan 61, 3583 GN Utrecht. Donderdag open tot 21:00.',
+    en: 'Address, phone, e-mail and opening hours of Fysiotherapie Wilhelminapark, Koningslaan 61, 3583 GN Utrecht. Open until 21:00 on Thursdays.',
+  },
+  h1: { nl: 'Contact en route', en: 'Contact and directions' },
+  lede: {
+    nl: 'De praktijk zit in een bakstenen pand aan de Koningslaan, vlak bij het Wilhelminapark in Utrecht-Oost. De voordeur is de deur onder de boog.',
+    en: 'The practice is in a brick house on the Koningslaan, close to the Wilhelminapark in Utrecht-Oost. The front door is the one under the arch.',
+  },
+  addrH: { nl: 'Adres', en: 'Address' },
+  reachH: { nl: 'Bereikbaar', en: 'Getting in touch' },
+  route: { nl: 'Plan uw route', en: 'Get directions' },
+  osm: { nl: 'Bekijk op OpenStreetMap', en: 'View on OpenStreetMap' },
+  wa: { nl: 'Stuur geen medische gegevens via WhatsApp of e-mail.', en: 'Please do not send medical details by WhatsApp or e-mail.' },
+};
+const crumbs = [{ name: t(c.h1), href: r('contact', lang) }];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} close={false}>
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)} photo={{ name: 'gevel-koningslaan-2', alt: photoAlt['gevel-koningslaan-2'][lang] }} variant="tall" actions={false}>
+    <address class="address address--hero">{practice.street}<br />{practice.postcode} {practice.city}</address>
+    {/* CLIENT: parking, bike parking, public transport stop and step-free access go here once confirmed. */}
+    <div class="actions" data-hero-actions>
+      <a class="btn" href={practice.gmaps} rel="noopener"><Roll text={t(c.route)} /></a>
+      <a class="btn btn--line" href="tel:+31627593145"><Roll text={`${lang === 'nl' ? 'Bel' : 'Call'} ${practice.phone}`} /></a>
+    </div>
+    <a class="link" href={practice.osm} rel="noopener">{t(c.osm)}</a>
+  </PageHero>
+  <section class="section section--s section--paper2" aria-labelledby="reach-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="reach-h" class="h-section">{t(c.reachH)}</h2></div>
+      <div class="split__main cards-2">
+        <div class="stack">
+          <p class="h-title"><a class="link" href="tel:+31627593145">{practice.phone}</a></p>
+          <p><a class="link" href={`mailto:${practice.email}`}>{practice.email}</a></p>
+          {practice.whatsapp && <p><a class="link" href={`https://wa.me/${practice.whatsapp}?text=${encodeURIComponent(lang === 'nl' ? 'Hoi, ik heb een vraag over een afspraak' : 'Hi, I have a question about an appointment')}`}>WhatsApp</a></p>}
+          <p class="muted small">{t(c.wa)}</p>
+        </div>
+        <Hours lang={lang} />
+      </div>
+    </div>
+  </section>
+</Base>

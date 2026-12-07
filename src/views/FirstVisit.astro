@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Chapters from '../components/Chapters.astro';
+import type { Lang, T } from '../data/site';
+import { photoAlt } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Uw eerste afspraak bij de fysiotherapeut', en: 'Your first physiotherapy appointment' },
+  desc: {
+    nl: 'Wat er gebeurt bij uw eerste afspraak bij Fysiotherapie Wilhelminapark in Utrecht, wat u meeneemt en hoe afzeggen werkt.',
+    en: 'What happens at your first appointment at Fysiotherapie Wilhelminapark in Utrecht, what to bring and how cancelling works.',
+  },
+  h1: { nl: 'Uw eerste afspraak', en: 'Your first appointment' },
+  lede: {
+    nl: 'Voordat de behandeling begint, is er een intake en een onderzoek. Komt u voor het eerst of met een nieuwe klacht, dan plannen we een dubbele afspraak.',
+    en: 'Before treatment starts there is an intake and an assessment. If you are new, or come with a new complaint, we book a double appointment.',
+  },
+  bringH: { nl: 'Wat u meeneemt', en: 'What to bring' },
+  bring: [
+    { nl: 'Uw zorgpas of polisnummer', en: 'Your insurance card or policy number' },
+    { nl: 'Een identiteitsbewijs', en: 'Proof of identity' },
+    { nl: 'Uw verwijzing, als u die heeft', en: 'Your referral, if you have one' },
+  ],
+  rulesH: { nl: 'Afzeggen en afwezigheid', en: 'Cancelling and absence' },
+  rules: [
+    {
+      nl: 'Zeg minstens 24 uur van tevoren af, anders rekenen we € 50,00.',
+      en: 'Cancel at least 24 hours ahead, or we charge € 50.00.',
+    },
+    {
+      nl: 'Is uw therapeut ziek, dan bellen we u op tijd.',
+      en: 'If your therapist is ill, we call you in good time.',
+    },
+  ],
+  enH: { nl: 'Nieuw in Nederland?', en: 'New to the Netherlands?' },
+  en: {
+    nl: 'In Nederland kunt u zonder verwijzing van de huisarts naar de fysiotherapeut (directe toegankelijkheid). Fysiotherapie wordt meestal vergoed uit de aanvullende verzekering, niet uit de basisverzekering.',
+    en: 'In the Netherlands you can see a physiotherapist without a GP referral (“directe toegankelijkheid”). Physiotherapy is usually covered by supplementary insurance (“aanvullende verzekering”), not by the basic policy (“basisverzekering”).',
+  },
+};
+const crumbs = [{ name: t(c.h1), href: r('firstVisit', lang) }];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} closePhoto="gevel-koningslaan">
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)} photo={{ name: 'kamer-leeg', alt: photoAlt['kamer-leeg'][lang] }} variant="tall" />
+  <Chapters lang={lang} standalone />
+  <section class="section section--s section--paper2" aria-labelledby="bring-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="bring-h" class="h-section">{t(c.bringH)}</h2></div>
+      <ol class="split__main steps">{c.bring.map((b) => <li><p>{t(b)}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="section section--s" aria-labelledby="rules-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="rules-h" class="h-section">{t(c.rulesH)}</h2></div>
+      <div class="split__main prose">
+        {c.rules.map((x) => <p>{t(x)}</p>)}
+        <p><a href={r('costs', lang)}>{lang === 'nl' ? 'Bekijk alle tarieven' : 'See all rates'}</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--s section--sky" aria-labelledby="en-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="en-h" class="h-title">{t(c.enH)}</h2></div>
+      <p class="split__main">{t(c.en)}</p>
+    </div>
+  </section>
+</Base>

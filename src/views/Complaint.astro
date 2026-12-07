@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import Roll from '../components/Roll.astro';
+import type { Lang, T, Complaint } from '../data/site';
+import { complaints, team, practice, photoAlt } from '../data/site';
+import { r, complaintPath, personPath } from '../data/i18n';
+
+interface Props { lang: Lang; complaint: Complaint }
+const { lang, complaint: c } = Astro.props;
+const t = (o: T) => o[lang];
+const L = {
+  what: { nl: 'Wat we doen', en: 'What we do' },
+  gp: { nl: 'Wanneer eerst naar de huisarts', en: 'When to see your GP first' },
+  noRef: {
+    nl: 'U kunt zonder verwijzing komen. Bij het eerste bezoek kijken we eerst of fysiotherapie past.',
+    en: 'You can come without a referral. At the first visit we first check that physiotherapy fits.',
+  },
+  who: { nl: 'Wie u behandelt', en: 'Who treats you' },
+  related: { nl: 'Andere klachten', en: 'Other complaints' },
+  cost: {
+    nl: 'Met een aanvullende verzekering betaalt de verzekeraar ons rechtstreeks.',
+    en: 'With supplementary insurance your insurer pays us directly.',
+  },
+  costLink: { nl: 'Bekijk tarieven en vergoeding', en: 'See rates and insurance' },
+};
+const who = c.treatments.includes('pregnancy')
+  ? team.filter((p) => p.slug === 'fanny-rothstein')
+  : c.treatments.includes('manual')
+    ? team.filter((p) => p.slug === 'franka-van-der-louw').concat(team.filter((p) => p.slug !== 'franka-van-der-louw'))
+    : team;
+const others = complaints.filter((x) => x !== c).slice(0, 8);
+const crumbs = [
+  { name: lang === 'nl' ? 'Klachten' : 'Complaints', href: r('complaints', lang) },
+  { name: c.name[lang], href: complaintPath(c, lang) },
+];
+const schema = [
+  {
+    '@type': 'MedicalWebPage',
+    name: c.title[lang],
+    inLanguage: lang,
+    about: { '@type': 'MedicalCondition', name: c.name[lang] },
+    url: new URL(complaintPath(c, lang), practice.url).href,
+    // CLIENT: add reviewedBy once a therapist has signed off this text.
+    ...(c.reviewedBy ? { reviewedBy: { '@type': 'Person', name: c.reviewedBy } } : {}),
+  },
+  {
+    '@type': 'Service',
+    name: c.title[lang],
+    serviceType: 'Physiotherapy',
+    provider: { '@id': `${practice.url}/#praktijk` },
+    areaServed: { '@type': 'City', name: 'Utrecht' },
+  },
+];
+const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 13 13 5M6.5 5H13v6.5"/></svg>';
+const roleOf = (slug: string) => team.find((p) => p.slug === slug)!.role[lang];
+---
+<Base lang={lang} title={c.title[lang]} description={`${c.intro[lang].split('. ')[0]}. ${lang === 'nl' ? 'Fysiotherapie Wilhelminapark, Koningslaan 61 Utrecht, zonder verwijzing.' : 'Fysiotherapie Wilhelminapark, Koningslaan 61 Utrecht, no referral needed.'}`} crumbs={crumbs} schema={schema} closePhoto={c.photo === 'behandelkamer-licht' ? 'kamer-breed' : 'behandelkamer-licht'}>
+  <PageHero lang={lang} h1={c.title[lang]} lede={c.intro[lang]} photo={{ name: c.photo, alt: photoAlt[c.photo][lang] }} />
+  <section class="section section--s" aria-labelledby="what-h">
+    <div class="container grid split">
+      <div class="split__side">
+        <h2 id="what-h" class="h-section">{t(L.what)}</h2>
+      </div>
+      <div class="split__main stack-lg">
+        <ol class="steps">{c.what.map((w) => <li><p>{w[lang]}</p></li>)}</ol>
+        <div class="note note--warn" role="note">
+          <h3 class="h-title">{t(L.gp)}</h3>
+          <p>{c.gp[lang]}</p>
+        </div>
+        <p>{t(L.cost)} <a class="link" href={r('costs', lang)}>{t(L.costLink)}</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--paper2" aria-labelledby="who-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="who-h" class="h-section">{t(L.who)}</h2></div>
+      <div class="split__main cards-2">
+        {who.map((p) => (
+          <a class="person" href={personPath(p, lang)}>
+            <Photo name={p.photo} alt={photoAlt[p.photo][lang]} sizes="(max-width: 640px) 100vw, 28vw" widths={[480, 720]} />
+            <span class="h-title">{p.name}</span>
+            <span class="muted">{roleOf(p.slug)}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section section--s" aria-labelledby="rel-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="rel-h" class="h-section">{t(L.related)}</h2></div>
+      <ul class="split__main index__list">
+        {others.map((x) => <li><a class="index__link" href={complaintPath(x, lang)}><Roll text={x.name[lang]} /><Fragment set:html={arrow} /></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

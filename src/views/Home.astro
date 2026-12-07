@@ -1,0 +1,202 @@
+---
+// Home: every section is one screen (or the moment's own height) on one pair of column lines,
+// the left half and the right half of the container (design-taste layout contract).
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Roll from '../components/Roll.astro';
+import Hours from '../components/Hours.astro';
+import Chapters from '../components/Chapters.astro';
+import Rates from '../components/Rates.astro';
+import type { Lang, T, PhotoKey } from '../data/site';
+import { practice, hours, dayNames, complaints, team, photoAlt } from '../data/site';
+import { r, ui, complaintPath, personPath } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+
+const copy = {
+  title: { nl: 'Fysiotherapie Utrecht-Oost aan het Wilhelminapark', en: 'Physiotherapy in Utrecht by the Wilhelminapark' },
+  description: {
+    nl: 'Fysiotherapie en manuele therapie aan de Koningslaan 61 in Utrecht. Zonder verwijzing welkom, contract met bijna alle verzekeraars, donderdag open tot 21:00.',
+    en: 'Physiotherapy and manual therapy at Koningslaan 61, Utrecht. No GP referral needed, contracts with almost every Dutch insurer, open until 21:00 on Thursdays.',
+  },
+  h1: { nl: 'Fysiotherapie aan het Wilhelminapark, Utrecht', en: 'Physiotherapy by the Wilhelminapark, Utrecht' },
+  lede: {
+    nl: 'U komt zonder verwijzing van de huisarts. Fanny en Franka behandelen rug, nek, schouder, sportblessures en klachten rond de zwangerschap.',
+    en: 'You can come without a GP referral. Fanny and Franka treat back, neck and shoulder pain, sports injuries and complaints around pregnancy.',
+  },
+  liveDefault: { nl: 'Maandag tot vrijdag vanaf 8:00', en: 'Monday to Friday from 8:00' },
+  complaintsH: { nl: 'Fysiotherapie bij uw klacht', en: 'Physiotherapy for your complaint' },
+  complaintsP: {
+    nl: 'Kies uw klacht: wat we doen, en wanneer u beter eerst naar de huisarts gaat.',
+    en: 'Pick your complaint: what we do, and when you should see your GP first.',
+  },
+  pregnancyLink: { nl: 'Klachten rond de zwangerschap', en: 'Complaints around pregnancy' },
+  teamH: { nl: 'Fanny en Franka, uw fysiotherapeuten', en: 'Fanny and Franka, your physiotherapists' },
+  teamP: {
+    nl: 'Zo weet u vooraf wie u behandelt.',
+    en: 'So you know beforehand who will treat you.',
+  },
+  careH: { nl: 'Meer dan fysiotherapie alleen', en: 'More than physiotherapy alone' },
+  costsH: { nl: 'Kosten van fysiotherapie', en: 'Physiotherapy costs' },
+  costsP: {
+    nl: 'Contract met alle zorgverzekeraars, behalve Just Live.',
+    en: 'Contracts with every Dutch insurer except Just Live.',
+  },
+  costsLink: { nl: 'Bekijk alle tarieven', en: 'See all rates' },
+  visitH: { nl: 'De praktijk aan de Koningslaan', en: 'The practice on the Koningslaan' },
+  visitP: {
+    nl: 'Vlak bij het Wilhelminapark. De voordeur is de deur onder de boog.',
+    en: 'Close to the Wilhelminapark. The front door is the one under the arch.',
+  },
+  route: { nl: 'Plan uw route', en: 'Get directions' },
+};
+
+const care: { title: T; body: T; who: T; href: string; link: T; photo: PhotoKey }[] = [
+  {
+    title: { nl: 'Manuele therapie bij Franka', en: 'Manual therapy with Franka' },
+    body: {
+      nl: 'Stijve, geblokkeerde gewrichten in rug en nek weer in beweging.',
+      en: 'Stiff, locked joints in the back and neck moving again.',
+    },
+    who: { nl: 'Franka van der Louw', en: 'Franka van der Louw' },
+    href: r('manual', lang),
+    link: { nl: 'Lees over manuele therapie', en: 'Read about manual therapy' },
+    photo: 'behandeling-nek',
+  },
+  {
+    title: { nl: 'Fysiotherapie bij zwangerschap', en: 'Physiotherapy in pregnancy' },
+    body: {
+      nl: 'Rug- en bekkenpijn, diastase en Zwanger-Fit in het park.',
+      en: 'Back and pelvic pain, diastasis and Zwanger-Fit in the park.',
+    },
+    who: { nl: 'Fanny Rothstein', en: 'Fanny Rothstein' },
+    href: r('pregnancy', lang),
+    link: { nl: 'Lees over zwangerschap en bekken', en: 'Read about pregnancy care' },
+    photo: 'kamer-leeg',
+  },
+  {
+    title: { nl: 'Fysiotherapie met dry needling', en: 'Physiotherapy with dry needling' },
+    body: {
+      nl: 'Een dunne naald in een overgevoelig punt in de spier.',
+      en: 'A fine needle into a sensitive point in the muscle.',
+    },
+    who: { nl: 'Fanny en Franka', en: 'Fanny and Franka' },
+    href: r('needling', lang),
+    link: { nl: 'Lees over dry needling', en: 'Read about dry needling' },
+    photo: 'kamer-breed',
+  },
+];
+
+const liveStrings = {
+  openUntil: ui.status.openUntil[lang],
+  opensToday: ui.status.opensToday[lang],
+  opensOn: ui.status.opensOn[lang],
+  tomorrow: ui.status.tomorrow[lang],
+};
+const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 13 13 5M6.5 5H13v6.5"/></svg>';
+---
+<Base lang={lang} title={t(copy.title)} description={t(copy.description)} home closePhoto="team-raamzijde">
+  <!-- taste deal: hero split · moments photo-chapters (home) and picture-develops (team page) · palette: client logo navy/green · type Piazzolla + Figtree · nav-split · footer as footer.closing · close-type · rhythm space · buttons solid · mark wordmark -->
+  <section class="hero hero--cover" data-enter aria-labelledby="hero-h" style="--h: 1; --hm: 1">
+    <Photo name="wilhelminapark-vijver" alt={photoAlt['wilhelminapark-vijver'][lang]} priority sizes="100vw" widths={[480, 960, 1280, 1600, 1920, 2560]} class="hero__bg" quality={48} attrs={{ 'data-sash': true }} />
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="wrap container">
+     <div class="hero-text pair hero__pair">
+      <div class="pair__l hero__text">
+        <h1 id="hero-h" class="h-display">{t(copy.h1)}</h1>
+        <p class="lead">{t(copy.lede)}</p>
+        <div class="actions" data-hero-actions>
+          <a class="btn" href={r('book', lang)}><Roll text={ui.book[lang]} /></a>
+          <a class="btn btn--line" href="tel:+31627593145"><Roll text={`${lang === 'nl' ? 'Bel' : 'Call'} ${practice.phone}`} /></a>
+        </div>
+        <div class="live-card" data-live data-open="false" data-hours={JSON.stringify(hours)} data-days={JSON.stringify(dayNames[lang])} data-strings={JSON.stringify(liveStrings)}>
+          <p class="live-card__state"><span class="live-card__dot" aria-hidden="true"></span><span data-live-state>{t(copy.liveDefault)}</span></p>
+          <p class="live-card__sub">{practice.street}, {practice.district}</p>
+        </div>
+      </div>
+     </div>
+    </div>
+  </section>
+
+  <section class="section section--paper2" id="klachten" aria-labelledby="klachten-h" style="--h: 1; --hm: 2">
+    <div class="wrap container pair">
+      <div class="pair__l stack-col">
+        <h2 id="klachten-h" class="h-section">{t(copy.complaintsH)}</h2>
+        <p>{t(copy.complaintsP)}</p>
+        <Photo name="behandeling-schouder" alt={photoAlt['behandeling-schouder'][lang]} sizes="(max-width: 1023px) 100vw, 46vw" widths={[480, 720, 960, 1200]} class="fill" />
+      </div>
+      <ul class="pair__r index__list">
+        {complaints.map((c) => (
+          <li><a class="index__link" href={complaintPath(c, lang)}><Roll text={c.name[lang]} /><Fragment set:html={arrow} /></a></li>
+        ))}
+        <li><a class="index__link" href={r('pregnancy', lang)}><Roll text={t(copy.pregnancyLink)} /><Fragment set:html={arrow} /></a></li>
+        <li><a class="index__link" href={`${r('pregnancy', lang)}#diastase`}><Roll text={lang === 'nl' ? 'Diastase van de buikspieren' : 'Separated abdominal muscles'} /><Fragment set:html={arrow} /></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <Chapters lang={lang} />
+
+  <section class="section" id="therapeuten" aria-labelledby="team-h" style="--h: 1; --hm: 2">
+    <div class="wrap container pair">
+      <div class="pair__l stack-col">
+        <h2 id="team-h" class="h-section">{t(copy.teamH)}</h2>
+        <p>{t(copy.teamP)}</p>
+        <Photo name="raam-koningslaan" alt={photoAlt['raam-koningslaan'][lang]} sizes="(max-width: 1023px) 100vw, 46vw" widths={[480, 720, 960]} class="fill" />
+      </div>
+      <div class="pair__r team__people">
+        {team.map((p) => (
+          <a class="person" href={personPath(p, lang)}>
+            <Photo name={p.photo} alt={photoAlt[p.photo][lang]} sizes="(max-width: 640px) 100vw, 22vw" widths={[480, 720]} />
+            <span class="person__name">{p.name}</span>
+            <span class="person__role">{p.role[lang]}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper2" id="behandelingen" aria-labelledby="care-h" style="--h: 1; --hm: 2">
+    <div class="wrap container stack-col">
+      <h2 id="care-h" class="h-section">{t(copy.careH)}</h2>
+      <div class="cards-3">
+        {care.map((c) => (
+          <a class="card care-card" href={c.href}>
+            <Photo name={c.photo} alt={photoAlt[c.photo][lang]} sizes="(max-width: 1023px) 100vw, 640px" widths={[480, 720, 960]} />
+            <h3 class="h-title">{t(c.title)}</h3>
+            <p>{t(c.body)}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sky" id="kosten" aria-labelledby="kosten-h" style="--h: 1; --hm: 2">
+    <div class="wrap container pair">
+      <div class="pair__l stack-col kosten__words">
+        <h2 id="kosten-h" class="h-section">{t(copy.costsH)}</h2>
+        <p>{t(copy.costsP)}</p>
+        <Rates lang={lang} keys={[0, 2, 3, 4]} />
+        <a class="link" href={r('costs', lang)}>{t(copy.costsLink)}</a>
+      </div>
+      <div class="pair__r kosten__pic"><Photo name="kamer-tafel" alt={photoAlt['kamer-tafel'][lang]} sizes="(max-width: 1023px) 100vw, 46vw" widths={[480, 720, 960, 1200]} class="fill" /></div>
+    </div>
+  </section>
+
+  <section class="section" id="bezoek" aria-labelledby="bezoek-h" style="--h: 1; --hm: 2">
+    <div class="wrap container pair">
+      <div class="pair__l stack-col stack-col--tight">
+        <h2 id="bezoek-h" class="h-section">{t(copy.visitH)}</h2>
+        <p>{t(copy.visitP)}</p>
+        <address class="address address--s">{practice.street}, {practice.postcode} {practice.city}</address>
+        <Hours lang={lang} compact />
+        <div class="actions">
+          <a class="btn btn--line" href={practice.gmaps} rel="noopener"><Roll text={t(copy.route)} /></a>
+        </div>
+      </div>
+      <div class="pair__r"><Photo name="gevel-koningslaan" alt={photoAlt['gevel-koningslaan'][lang]} sizes="(max-width: 1023px) 200vw, 46vw" widths={[480, 720, 960, 1200]} class="fill" /></div>
+    </div>
+  </section>
+</Base>

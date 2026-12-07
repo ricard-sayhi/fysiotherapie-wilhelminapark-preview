@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../data/site';
+import { practice } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const nl = lang === 'nl';
+const crumbs = [{ name: nl ? 'Klachtenregeling' : 'Complaints procedure', href: r('procedure', lang) }];
+const mail = `<a href="mailto:${practice.email}">${practice.email}</a>`;
+const parts: { h: string; p: string[] }[] = nl
+  ? [
+      { h: 'Eerst met ons', p: [`Bespreek uw klacht eerst met uw fysiotherapeut: bel ${practice.phone} of mail ${mail}. Vaak lost een gesprek het op.`] },
+      { h: 'Daarna het KNGF', p: ['Komt u er samen niet uit, dan kunt u terecht bij de klachtenregeling van het KNGF, waarbij de praktijk is aangesloten (Wkkgz).', 'KNGF, Postbus 248, 3800 AE Amersfoort. Telefoon 033 467 29 00. <a href="https://www.kngf.nl/" rel="noopener">kngf.nl</a>'] },
+    ]
+  : [
+      { h: 'Talk to us first', p: [`Please raise your complaint with your physiotherapist first: call ${practice.phone} or e-mail ${mail}. A conversation often resolves it.`] },
+      { h: 'Then the KNGF', p: ['If we cannot resolve it together, you can turn to the complaints scheme of the Royal Dutch Society for Physiotherapy (KNGF), which the practice is affiliated with under the Wkkgz act.', 'KNGF, Postbus 248, 3800 AE Amersfoort, the Netherlands. Phone +31 33 467 29 00. <a href="https://www.kngf.nl/" rel="noopener">kngf.nl</a>'] },
+    ];
+---
+<Base lang={lang} title={nl ? 'Klachtenregeling (Wkkgz)' : 'Complaints procedure (Wkkgz)'} description={nl ? 'Ontevreden over uw behandeling bij Fysiotherapie Wilhelminapark? Zo dient u een klacht in, en zo werkt de klachtenregeling van het KNGF.' : 'Unhappy with your treatment at Fysiotherapie Wilhelminapark? How to make a complaint, and how the KNGF complaints scheme works.'} crumbs={crumbs}>
+  <section class="page-hero page-hero--wide" aria-labelledby="page-h">
+    <div class="container grid page-hero__grid">
+      <div class="page-hero__text" data-enter>
+        <h1 id="page-h" class="h-display">{nl ? 'Klachtenregeling' : 'Complaints procedure'}</h1>
+        <p class="lead">{nl ? 'Niet tevreden over uw behandeling? Laat het ons weten, dan zoeken we samen een oplossing.' : 'Not happy with your treatment? Tell us and we will look for a solution together.'}</p>
+      </div>
+    </div>
+  </section>
+  {/* CLIENT: confirm the current complaints official and the disputes body (geschilleninstantie). */}
+  {parts.map((part, i) => (
+    <section class={`section ${i % 2 ? 'section--paper2' : ''}`} aria-labelledby={`kr-${i}`}>
+      <div class="container grid split">
+        <div class="split__side"><h2 id={`kr-${i}`} class="h-section">{part.h}</h2></div>
+        <div class="split__main prose">{part.p.map((t) => <p set:html={t} />)}</div>
+      </div>
+    </section>
+  ))}
+</Base>

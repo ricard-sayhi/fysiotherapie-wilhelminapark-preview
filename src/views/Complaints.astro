@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Roll from '../components/Roll.astro';
+import type { Lang, T } from '../data/site';
+import { complaints } from '../data/site';
+import { r, complaintPath } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Fysiotherapie Utrecht: klachten die we behandelen', en: 'Physiotherapy in Utrecht: complaints we treat' },
+  desc: {
+    nl: 'Rugpijn, nek, schouder, knie, heup, duizeligheid, sportblessures: wat Fysiotherapie Wilhelminapark aan de Koningslaan behandelt, zonder verwijzing.',
+    en: 'Back, neck, shoulder, knee and hip pain, vertigo, sports injuries: what Fysiotherapie Wilhelminapark on the Koningslaan treats, no referral needed.',
+  },
+  h1: { nl: 'Fysiotherapie bij klachten aan het bewegen', en: 'Physiotherapy for problems with movement' },
+  lede: {
+    nl: 'We helpen als u niet goed kunt bewegen, niet durft te bewegen, of na een operatie opnieuw moet leren bewegen. Iedere klacht en iedere patiënt is anders.',
+    en: 'We help when you cannot move well, are afraid to move, or have to learn to move again after surgery. Every complaint and every patient is different.',
+  },
+  alt: { nl: 'De ruime behandelkamer met visgraatvloer, behandelbank en hoge ramen naar de tuin', en: 'The spacious treatment room with herringbone floor, treatment table and tall windows onto the garden' },
+  listH: { nl: 'Kies uw klacht', en: 'Choose your complaint' },
+  pregnancy: { nl: 'Klachten rond de zwangerschap', en: 'Complaints around pregnancy' },
+  extraH: { nl: 'Wat we daarnaast inzetten', en: 'What else we use' },
+  taping: {
+    nl: 'Medical taping: elastische tape die een spier of gewricht ondersteunt terwijl u blijft bewegen, vaak in de eerste fase van een blessure.',
+    en: 'Medical taping: elastic tape that supports a muscle or joint while you keep moving, often in the first phase of an injury.',
+  },
+  home: {
+    nl: 'Fysiotherapie aan huis: als u (nog) niet naar de praktijk kunt komen, komen we bij u thuis.',
+    en: 'Physiotherapy at home: if you cannot come to the practice (yet), we come to you.',
+  },
+  condition: {
+    nl: 'Met gerichte oefeningen, die u vaak ook thuis doet, werken we aan uw herstel en uw conditie.',
+    en: 'With targeted exercises, often ones you also do at home, we work on your recovery and your fitness.',
+  },
+};
+const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 13 13 5M6.5 5H13v6.5"/></svg>';
+const crumbs = [{ name: lang === 'nl' ? 'Klachten' : 'Complaints', href: r('complaints', lang) }];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} closePhoto="team-kamer">
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)} photo={{ name: 'kamer-breed', alt: t(c.alt) }} variant="cover" />
+  <section class="section section--paper2" aria-labelledby="list-h">
+    <div class="container grid index__grid">
+      <div class="index__aside">
+        <h2 id="list-h" class="h-section">{t(c.listH)}</h2>
+        <p>{t(c.condition)}</p>
+      </div>
+      <ul class="index__list">
+        {complaints.map((x) => (
+          <li><a class="index__link" href={complaintPath(x, lang)}><Roll text={x.name[lang]} /><Fragment set:html={arrow} /></a></li>
+        ))}
+        <li><a class="index__link" href={r('pregnancy', lang)}><Roll text={t(c.pregnancy)} /><Fragment set:html={arrow} /></a></li>
+        <li><a class="index__link" href={`${r('pregnancy', lang)}#diastase`}><Roll text={lang === 'nl' ? 'Diastase van de buikspieren' : 'Separated abdominal muscles'} /><Fragment set:html={arrow} /></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="extra-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="extra-h" class="h-section">{t(c.extraH)}</h2></div>
+      <div class="split__main">
+        <ul class="steps">
+          <li><p><a class="link" href={r('manual', lang)}>{lang === 'nl' ? 'Manuele therapie' : 'Manual therapy'}</a>: {lang === 'nl' ? 'stijve, geblokkeerde gewrichten weer in beweging brengen.' : 'getting stiff, locked joints moving again.'}</p></li>
+          <li><p><a class="link" href={r('needling', lang)}>Dry needling</a>: {lang === 'nl' ? 'een dunne naald in een overgevoelig punt in de spier.' : 'a fine needle into a sensitive point in the muscle.'}</p></li>
+          <li><p>{t(c.taping)}</p></li>
+          <li><p>{t(c.home)}</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

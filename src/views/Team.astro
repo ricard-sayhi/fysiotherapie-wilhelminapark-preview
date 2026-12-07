@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import Roll from '../components/Roll.astro';
+import type { Lang, T } from '../data/site';
+import { team, practice, photoAlt } from '../data/site';
+import { r, personPath } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Therapeuten: Fanny Rothstein en Franka van der Louw', en: 'Therapists: Fanny Rothstein and Franka van der Louw' },
+  desc: {
+    nl: 'Maak kennis met de fysiotherapeuten van Fysiotherapie Wilhelminapark in Utrecht: Fanny Rothstein (zwangerschap en bekken) en Franka van der Louw (manuele therapie).',
+    en: 'Meet the physiotherapists of Fysiotherapie Wilhelminapark in Utrecht: Fanny Rothstein (pregnancy and pelvis) and Franka van der Louw (manual therapy).',
+  },
+  h1: { nl: 'De therapeuten', en: 'The therapists' },
+  lede: {
+    nl: `In onze eigen praktijk krijgt u persoonlijke aandacht. Fysiotherapie Wilhelminapark bestaat al meer dan ${practice.years} jaar.`,
+    en: `In our own practice you get personal attention. Fysiotherapie Wilhelminapark has been here for more than ${practice.years} years.`,
+  },
+  profile: { nl: 'Bekijk het profiel van', en: 'See the profile of' },
+};
+const crumbs = [{ name: t(c.h1), href: r('team', lang) }];
+const desk = { 'portret-fanny': 'bureau-fanny', 'portret-franka': 'bureau-franka' } as const;
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} closePhoto="gevel-koningslaan">
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)}>
+    <div slot="media" class="hero-portraits">
+      {team.map((p) => <Photo name={p.photo} alt={photoAlt[p.photo][lang]} priority sizes="(max-width: 960px) 46vw, 23vw" widths={[400, 640, 900]} attrs={{ 'data-develop': true }} />)}
+    </div>
+  </PageHero>
+  {team.map((p, i) => (
+    <section class={`section team-person ${i % 2 ? "section--paper2" : ""}`} aria-labelledby={`p-${p.slug}`}>
+      <div class="container grid split">
+        <div class="split__side">
+          <Photo name={desk[p.photo]} alt={photoAlt[desk[p.photo]][lang]} sizes="(max-width: 960px) 100vw, 30vw" widths={[480, 720, 960]} />
+        </div>
+        <div class="split__main stack-lg">
+          <h2 id={`p-${p.slug}`} class="person__name">{p.name}</h2>
+          <p class="person__role">{p.role[lang]}</p>
+          <p class="lead">{p.bio[0][lang]}</p>
+          <ul class="tags">{p.focus.map((f) => <li><span>{f[lang]}</span></li>)}</ul>
+          <div class="actions">
+            <a class="btn btn--line" href={personPath(p, lang)}><Roll text={`${t(c.profile)} ${p.first}`} /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

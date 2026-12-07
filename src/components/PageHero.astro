@@ -1,0 +1,48 @@
+---
+// The inner-page hero in three compositions, so page types do not all wear one layout:
+//   split (default): words on the left, one photograph on the right
+//   cover: the photograph full bleed behind the words, shaded from the lower-left corner (as home)
+//   slot: words on the left, the page's own object on the right (the rates, the two portraits)
+import Photo from './Photo.astro';
+import Roll from './Roll.astro';
+import type { Lang, PhotoKey } from '../data/site';
+import { r, ui } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  h1: string;
+  lede: string;
+  photo?: { name: PhotoKey; alt: string; position?: string };
+  actions?: boolean;
+  develop?: boolean;
+  variant?: 'split' | 'cover' | 'tall';
+}
+const { lang, h1, lede, photo, actions = true, develop = false, variant = 'split' } = Astro.props;
+const hasMedia = Astro.slots.has('media');
+const cover = variant === 'cover' && !!photo;
+const cls = ['page-hero', `page-hero--${hasMedia ? 'slot' : variant}`, cover ? 'hero--cover' : '', !photo && !hasMedia ? 'page-hero--wide' : ''].filter(Boolean).join(' ');
+---
+<section class={cls} aria-labelledby="page-h">
+  {cover && photo && <Photo name={photo.name} alt={photo.alt} priority sizes="100vw" widths={[480, 960, 1280, 1600, 1920, 2560]} quality={52} class="hero__bg" attrs={{ 'data-sash': true }} />}
+  {cover && <div class="hero__shade" aria-hidden="true"></div>}
+  <div class="container grid page-hero__grid">
+    <div class="page-hero__text" data-enter>
+      <h1 id="page-h" class="h-display">{h1}</h1>
+      <p class="lead">{lede}</p>
+      <slot />
+      {actions && (
+        <div class="actions" data-hero-actions>
+          <a class="btn" href={r('book', lang)}><Roll text={ui.book[lang]} /></a>
+          <a class="btn btn--line" href="tel:+31627593145"><Roll text={ui.call[lang]} /></a>
+        </div>
+      )}
+    </div>
+    {hasMedia ? (
+      <div class="page-hero__media page-hero__media--slot"><slot name="media" /></div>
+    ) : photo && !cover && (
+      <div class="page-hero__media">
+        <Photo name={photo.name} alt={photo.alt} priority sizes={variant === 'tall' ? '(max-width: 960px) 92vw, 46vw' : '(max-width: 960px) 92vw, 32vw'} widths={variant === 'tall' ? [480, 720, 960, 1200] : [400, 640, 900]} attrs={develop ? { 'data-develop': true } : { 'data-sash': true }} />
+      </div>
+    )}
+  </div>
+</section>

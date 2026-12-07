@@ -1,0 +1,79 @@
+---
+// Taste moment "photo-chapters" (assets/moments/photo-chapters, mounted by moments.js): the first
+// visit told in four photographs of the real room. Live, the section is four screens and each
+// photograph lifts over the last from its foot (the site's sash verb); at rest (reduced motion, no
+// script, a short screen) the chapters stand side by side, nothing hidden.
+import { Image, getImage } from 'astro:assets';
+import type { Lang, T, PhotoKey } from '../data/site';
+import { photoAlt } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang; standalone?: boolean }
+const { lang, standalone = false } = Astro.props;
+const t = (o: T) => o[lang];
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const src = (k: PhotoKey) => Object.entries(files).find(([p]) => p.endsWith(`/${k}.jpg`))![1].default;
+
+const steps: { title: T; body: T; photo: PhotoKey }[] = [
+  {
+    title: { nl: 'Screening', en: 'Screening' },
+    body: {
+      nl: 'Zonder verwijzing kijken we eerst of fysiotherapie bij uw klacht past.',
+      en: 'Without a referral we first check that physiotherapy suits your complaint.',
+    },
+    photo: 'bureau-franka',
+  },
+  {
+    title: { nl: 'Intake en onderzoek', en: 'Intake and assessment' },
+    body: {
+      nl: 'Samen zoeken we uit waar de klacht vandaan komt.',
+      en: 'Together we work out where the complaint comes from.',
+    },
+    photo: 'behandeling-arm',
+  },
+  {
+    title: { nl: 'Het behandelplan', en: 'The treatment plan' },
+    body: {
+      nl: 'Wat we doen en hoe vaak u komt. Een behandeling duurt maximaal 25 minuten.',
+      en: 'What we do and how often you come. A session lasts at most 25 minutes.',
+    },
+    photo: 'bureau-fanny',
+  },
+  {
+    title: { nl: 'Behandeling en oefenen', en: 'Treatment and exercise' },
+    body: {
+      nl: 'Gerichte oefeningen, ook voor thuis. Tussendoor stellen we bij.',
+      en: 'Targeted exercises, at home too. We adjust along the way.',
+    },
+    photo: 'behandelkamer-licht',
+  },
+];
+const lq = Object.fromEntries(await Promise.all(steps.map(async (s) => [s.photo, (await getImage({ src: src(s.photo), width: 24, format: 'webp', quality: 40 })).src])));
+const head = {
+  h: { nl: 'Uw eerste afspraak aan de Koningslaan', en: 'Your first appointment on the Koningslaan' },
+  p: {
+    nl: 'De eerste keer plannen we een dubbele afspraak, zodat u na het onderzoek meteen behandeld wordt.',
+    en: 'The first time we book a double appointment, so you are treated straight after the assessment.',
+  },
+  link: { nl: 'Lees wat u meeneemt', en: 'Read what to bring' },
+};
+---
+<section class="section chapters" id="eerste-afspraak" data-moment="photo-chapters" aria-labelledby="chapters-h">
+  <div class="wrap container mo-ph">
+    <div class="mo-ph__head">
+      <h2 id="chapters-h" class="h-section">{t(head.h)}</h2>
+      <p>{t(head.p)}{!standalone && <Fragment> <a class="link" href={r('firstVisit', lang)}>{t(head.link)}</a></Fragment>}</p>
+    </div>
+    <ol class="mo-ph__list">
+      {steps.map((s) => (
+        <li class="mo-ph__ch">
+          <figure class="mo-ph__pic" style={`background-image: url(${lq[s.photo]})`}>
+            <Image src={src(s.photo)} alt={photoAlt[s.photo][lang]} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1023px) 170vw, 1360px" loading="lazy" decoding="async" quality={68} />
+          </figure>
+          <h3>{t(s.title)}</h3>
+          <p>{t(s.body)}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

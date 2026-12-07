@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import type { Lang, T } from '../data/site';
+import { practice, team } from '../data/site';
+import { r, personPath } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Verwijzen naar Fysiotherapie Wilhelminapark', en: 'Referring to Fysiotherapie Wilhelminapark' },
+  desc: {
+    nl: 'Informatie voor huisartsen en specialisten: specialisaties, contact en hoe u een patiënt verwijst naar Fysiotherapie Wilhelminapark in Utrecht.',
+    en: 'For GPs and specialists: specialisms, contact details and how to refer a patient to Fysiotherapie Wilhelminapark in Utrecht.',
+  },
+  h1: { nl: 'Voor huisartsen en specialisten', en: 'For GPs and specialists' },
+  lede: {
+    nl: 'Patiënten kunnen ons direct bezoeken, maar een verwijzing is altijd welkom. Bij een verwijzing volgt het eerste consult zonder aparte screening.',
+    en: 'Patients can come to us directly, but a referral is always welcome. With a referral the first consultation goes ahead without a separate screening.',
+  },
+  howH: { nl: 'Zo verwijst u', en: 'How to refer' },
+  how: [
+    { nl: 'Geef de patiënt de verwijzing mee naar de eerste afspraak.', en: 'Give the patient the referral to bring to the first appointment.' },
+    { nl: `Of stuur de verwijzing per e-mail naar ${practice.email}.`, en: `Or e-mail the referral to ${practice.email}.` },
+    { nl: `Overleg over een patiënt: bel ${practice.phone}.`, en: `To discuss a patient, call ${practice.phone}.` },
+  ],
+  mailNote: {
+    nl: 'Gebruik voor medische gegevens een beveiligde verbinding (zoals Zorgmail of ZorgDomein) als u die met ons deelt.',
+    en: 'Please use a secure channel (such as Zorgmail or ZorgDomein) when sharing medical details with us.',
+  },
+  focusH: { nl: 'Specialisaties', en: 'Specialisms' },
+};
+const crumbs = [{ name: t(c.h1), href: r('referrers', lang) }];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} closePhoto="behandeling-arm">
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)} photo={{ name: 'team-kamer', alt: lang === 'nl' ? 'Fanny en Franka in de behandelkamer' : 'Fanny and Franka in the treatment room' }} variant="tall" actions={false} />
+  <section class="section section--s section--paper2" aria-labelledby="how-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="how-h" class="h-section">{t(c.howH)}</h2></div>
+      <div class="split__main stack-lg">
+        <ol class="steps">{c.how.map((x) => <li><p>{t(x)}</p></li>)}</ol>
+        {/* CLIENT: confirm which secure channel the practice uses (ZorgDomein, Zorgmail, Edifact) */}
+        <p class="muted small">{t(c.mailNote)}</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--s" aria-labelledby="focus-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="focus-h" class="h-section">{t(c.focusH)}</h2></div>
+      <div class="split__main cards-2">
+        {team.map((p) => (
+          <div class="stack">
+            <h3 class="h-title"><a class="link" href={personPath(p, lang)}>{p.name}</a></h3>
+            <p class="muted">{p.role[lang]}</p>
+            <ul class="prose">{p.focus.map((f) => <li>{f[lang]}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

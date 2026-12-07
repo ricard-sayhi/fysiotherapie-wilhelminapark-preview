@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Rates from '../components/Rates.astro';
+import type { Lang, T } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Kosten fysiotherapie en vergoeding', en: 'Physiotherapy costs and insurance' },
+  desc: {
+    nl: 'Tarieven 2026 van Fysiotherapie Wilhelminapark in Utrecht, contracten met alle zorgverzekeraars behalve Just Live, en hoe de vergoeding werkt.',
+    en: '2026 rates of Fysiotherapie Wilhelminapark in Utrecht, contracts with every insurer except Just Live, and how cover works in the Netherlands.',
+  },
+  h1: { nl: 'Kosten en vergoeding', en: 'Costs and insurance' },
+  lede: {
+    nl: 'We hebben een contract met alle zorgverzekeraars, behalve Just Live. Bent u aanvullend verzekerd, dan betaalt uw verzekeraar ons rechtstreeks en krijgt u van ons geen rekening.',
+    en: 'We have contracts with every Dutch health insurer except Just Live. With supplementary cover your insurer pays us directly and you get no bill from us.',
+  },
+  ratesH: { nl: 'Tarieven', en: 'Rates' },
+  ratesP: {
+    nl: 'Geen dekking? U bent welkom en krijgt dan een nota.',
+    en: 'No cover? You are welcome and receive an invoice.',
+  },
+  faqH: { nl: 'Vragen over vergoeding', en: 'Questions about cover' },
+};
+const faq: { q: T; a: T }[] = [
+  {
+    q: { nl: 'Heb ik een verwijzing van de huisarts nodig?', en: 'Do I need a referral from my GP?' },
+    a: {
+      nl: 'Nee. Sinds 1 januari 2006 kunt u direct naar de fysiotherapeut. Met een korte screening (DTF) kijken we eerst of fysiotherapie past bij uw klacht, of dat u beter eerst naar de huisarts kunt.',
+      en: 'No. Since 1 January 2006 you can see a physiotherapist directly. In a short screening (DTF) we first check whether physiotherapy suits your complaint, or whether you should see your GP first.',
+    },
+  },
+  {
+    q: { nl: 'Wordt fysiotherapie vergoed uit de basisverzekering?', en: 'Is physiotherapy covered by the basic policy?' },
+    a: {
+      nl: 'Voor de meeste klachten niet. Daarvoor heeft u een aanvullende verzekering nodig. Hoeveel behandelingen worden vergoed, verschilt sterk per pakket; dat staat in uw polisvoorwaarden.',
+      en: 'For most complaints, no: you need supplementary insurance (“aanvullende verzekering”). How many sessions are covered varies a lot between policies; check your policy terms.',
+    },
+  },
+  {
+    q: { nl: 'Gaat fysiotherapie van mijn eigen risico af?', en: 'Does physiotherapy count towards my deductible (eigen risico)?' },
+    a: {
+      nl: 'Behandelingen die uit de aanvullende verzekering worden vergoed, gaan niet van uw eigen risico af. Alleen zorg uit de basisverzekering telt mee voor het eigen risico.',
+      en: 'Treatments paid from supplementary insurance do not count towards your deductible (“eigen risico”). Only care paid from the basic policy does.',
+    },
+  },
+  {
+    q: { nl: 'Krijg ik een rekening?', en: 'Will I get a bill?' },
+    a: {
+      nl: 'Meestal niet: we declareren rechtstreeks bij uw zorgverzekeraar, ook voor manuele therapie. Zijn uw vergoede behandelingen op, dan krijgt u van ons een nota.',
+      en: 'Usually not: we bill your insurer directly, manual therapy included. Once your covered sessions are used up, we send you an invoice.',
+    },
+  },
+  {
+    q: { nl: 'Wat als ik een afspraak niet nakom?', en: 'What if I miss an appointment?' },
+    a: {
+      nl: 'Zeg minstens 24 uur van tevoren af. Een niet of te laat afgezegde afspraak brengen we in rekening (€ 50,00); die betaalt de verzekeraar niet.',
+      en: 'Cancel at least 24 hours ahead. A missed or late-cancelled appointment is charged (€ 50.00); insurers do not pay for it.',
+    },
+  },
+];
+const crumbs = [{ name: t(c.h1), href: r('costs', lang) }];
+const schema = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: t(f.q), acceptedAnswer: { '@type': 'Answer', text: t(f.a) } })),
+  },
+];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} schema={schema} closePhoto="kamer-tafel">
+  <PageHero lang={lang} h1={t(c.h1)} lede={t(c.lede)}>
+    <div slot="media" class="hero-rates">
+      <Rates lang={lang} />
+      <p class="muted small">{t(c.ratesP)}</p>
+    </div>
+  </PageHero>
+  <section class="section" aria-labelledby="faq-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="faq-h" class="h-section">{t(c.faqH)}</h2></div>
+      <div class="split__main">
+        <div class="faq">
+          {faq.map((f, i) => (
+            <details class="faq__item">
+              <summary><h3 class="h-title">{t(f.q)}</h3></summary>
+              <p>{t(f.a)}</p>
+            </details>
+          ))}
+        </div>
+        <p style="margin-top: var(--space-lg)"><a class="link" href={r('procedure', lang)}>{lang === 'nl' ? 'Klachtenregeling' : 'Complaints procedure'}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

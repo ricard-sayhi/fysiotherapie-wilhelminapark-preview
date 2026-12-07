@@ -1,0 +1,137 @@
+@font-face {
+  font-family: 'Piazzolla';
+  src: url('/fonts/piazzolla-100_900-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree-300_900-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metric-matched fallbacks so the swap does not reflow the first screen. */
+@font-face {
+  font-family: 'Piazzolla Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 97%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Colour, by role. Navy and green from the logo; papers from the treatment room. */
+  --color-paper: #f6f4ef;
+  --color-paper-2: #ece7dd;
+  --color-paper-3: #dfe8ec;
+  --color-ink: #0f2740;
+  --color-ink-2: #013e72;
+  --color-muted: #4c5a68;
+  --color-rule: rgb(15 39 64 / 0.16);
+  --color-rule-strong: rgb(15 39 64 / 0.32);
+  --color-accent: #3d6b22;
+  --color-accent-soft: #67963f;
+  --color-accent-ink: #f6f4ef;
+  --color-focus: #013e72;
+  --color-night: #0f2740;
+  --color-night-2: #17375a;
+  --color-night-ink: #f6f4ef;
+  --color-night-muted: #b9c6d3;
+  --color-night-rule: rgb(246 244 239 / 0.18);
+  --color-scrim: rgb(15 39 64 / 0.55);
+  /* The home hero's shade: navy night, deepest in the lower-left corner where the words sit */
+  --color-shade: rgb(8 24 40 / 0.88);
+  --color-shade-mid: rgb(8 24 40 / 0.55);
+  --color-shade-top: rgb(8 24 40 / 0.62);
+  --color-shade-0: rgb(8 24 40 / 0);
+  --color-error: #b3261e;
+  --color-success: #2f6a1d;
+
+  /* Type */
+  --font-display: 'Piazzolla', 'Piazzolla Fallback', ui-serif, Georgia, serif;
+  --font-body: 'Figtree', 'Figtree Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-display);
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);
+  --text-title: clamp(1.3125rem, 0.75vw + 0.95rem, 1.75rem);
+  --text-section: clamp(2.125rem, 2.6vw + 1rem, 3.75rem);
+  --text-display: clamp(2.5rem, 3.6vw + 1rem, 4.5rem);
+  --text-mega: clamp(3rem, 7vw + 1rem, 8.5rem);
+  --tracking-display: -0.022em;
+  --tracking-mega: -0.035em;
+
+  /* Space (the only lengths used for padding, margin and gap) */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --container: 1488px;
+  --gutter: 64px;
+  --gap-columns: 24px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --header-h: 76px;
+  --control-h: 48px;
+
+  /* Shape: one radius for photographs and controls */
+  --radius: 6px;
+  --rule-hair: 1px;
+
+  /* Motion: one ease family (sash lift) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 240ms;
+  --dur-long: 520ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-menu: 350;
+  --z-curtain: 500;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+    --header-h: 64px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 64px;
+    --section-gap: 80px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}

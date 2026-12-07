@@ -1,0 +1,23 @@
+---
+import type { Lang } from '../data/site';
+import { hours, dayNames } from '../data/site';
+import { ui } from '../data/i18n';
+interface Props { lang: Lang; compact?: boolean; night?: boolean }
+const { lang, compact = false } = Astro.props;
+const t = (s: string) => s.replace(/^0/, '');
+---
+<table class="hours" data-hours>
+  <caption class={compact ? 'visually-hidden' : 'h-title'} >{ui.hours[lang]}</caption>
+  <tbody>
+    {hours.map((h) => (
+      <tr data-day={h.day}>
+        <th scope="row">{dayNames[lang][h.day]}</th>
+        <td>{t(h.open)} {lang === 'nl' ? 'tot' : 'to'} {t(h.close)}</td>
+      </tr>
+    ))}
+    <tr data-day="6 7">
+      <th scope="row">{ui.weekend[lang]}</th>
+      <td>{ui.closed[lang]}</td>
+    </tr>
+  </tbody>
+</table>

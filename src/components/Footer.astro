@@ -1,0 +1,83 @@
+---
+// footer.closing: the close and the footer as one section (taste layout contract). Row 1 is the
+// close (how to book, the phone number set large, the facade photograph); row 2 the links and the
+// legal row. Pages whose own job is booking or contact pass close={false} and keep row 2 only.
+import Roll from './Roll.astro';
+import Photo from './Photo.astro';
+import type { Lang, PhotoKey } from '../data/site';
+import { practice, complaints, photoAlt } from '../data/site';
+import { r, ui, complaintPath } from '../data/i18n';
+
+interface Props { lang: Lang; close?: boolean; photo?: PhotoKey }
+// Each page type closes on its own photograph (Base passes closePhoto); the facade window is the default.
+const { lang, close = true, photo = 'gevel-koningslaan-2' } = Astro.props;
+const year = new Date().getFullYear();
+const care = [
+  { href: r('complaints', lang), label: lang === 'nl' ? 'Fysiotherapie' : 'Physiotherapy' },
+  { href: r('manual', lang), label: lang === 'nl' ? 'Manuele therapie' : 'Manual therapy' },
+  { href: r('needling', lang), label: 'Dry needling' },
+  { href: r('pregnancy', lang), label: lang === 'nl' ? 'Zwangerschap en bekken' : 'Pregnancy and pelvis' },
+  { href: r('zwangerfit', lang), label: 'Zwanger-Fit' },
+];
+const practiceLinks = [
+  { href: r('team', lang), label: ui.nav.team[lang] },
+  { href: r('firstVisit', lang), label: ui.footer.firstVisit[lang] },
+  { href: r('costs', lang), label: lang === 'nl' ? 'Kosten en vergoeding' : 'Costs and insurance' },
+  { href: r('referrers', lang), label: ui.footer.referrers[lang] },
+  { href: r('contact', lang), label: lang === 'nl' ? 'Contact en route' : 'Contact and directions' },
+];
+const top = complaints.slice(0, 4);
+const copy = {
+  h: { nl: 'Een afspraak voor fysiotherapie', en: 'An appointment for physiotherapy' },
+  p: {
+    nl: 'Bel de praktijk, of vraag een terugbelverzoek aan als bellen nu niet uitkomt.',
+    en: 'Call the practice, or request a call back if calling does not suit you right now.',
+  },
+};
+---
+<footer class={`closing site-footer ${close ? '' : 'closing--links'}`} aria-labelledby={close ? 'close-h' : undefined}>
+  <div class="wrap container">
+    {close && (
+      <div class="closing__cta">
+        <div class="closing__words">
+          <h2 id="close-h" class="h-section">{copy.h[lang]}</h2>
+          <a class="close__phone" href="tel:+31627593145"><Roll text={practice.phone} /></a>
+          <p class="muted">{copy.p[lang]}</p>
+          <div class="actions"><a class="btn" href={r('book', lang)}><Roll text={ui.book[lang]} /></a></div>
+        </div>
+        <Photo name={photo} alt={photoAlt[photo][lang]} sizes="(max-width: 640px) 100vw, 40vw" widths={[480, 720, 960]} class="closing__photo" />
+      </div>
+    )}
+    <div class="closing__links grid footer__grid">
+      <div class="footer__lead">
+        <p class="wordmark footer__mark">Fysiotherapie Wilhelminapark</p>
+        <address class="footer__address">
+          {practice.street}, {practice.postcode} {practice.city}<br />
+          <a href="tel:+31627593145">{practice.phone}</a><br />
+          <a href={`mailto:${practice.email}`}>{practice.email}</a>
+        </address>
+      </div>
+      <nav class="footer__col" aria-labelledby="f-care">
+        <p class="footer__h" id="f-care">{ui.footer.care[lang]}</p>
+        <ul>{care.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+      <nav class="footer__col footer__col--complaints" aria-labelledby="f-complaints">
+        <p class="footer__h" id="f-complaints">{ui.nav.complaints[lang]}</p>
+        <ul>{top.map((c) => <li><a href={complaintPath(c, lang)}>{c.name[lang]}</a></li>)}</ul>
+      </nav>
+      <nav class="footer__col" aria-labelledby="f-practice">
+        <p class="footer__h" id="f-practice">{ui.footer.practice[lang]}</p>
+        <ul>{practiceLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+      <div class="footer__legal">
+        <span>© {year} {practice.name}</span>
+        {practice.kvk && <span>KvK {practice.kvk}</span>}
+        {/* CLIENT: KvK number is legally required here; set practice.kvk in src/data/site.ts */}
+        <a href={r('privacy', lang)}>{ui.footer.legal[lang]}</a>
+        <a href={r('procedure', lang)}>{ui.footer.procedure[lang]}</a>
+        {practice.socials.map((s) => <a href={s.href} rel="noopener">{s.label}</a>)}
+        <span>{ui.footer.credits[lang]}: Anitha Mani, <a href="https://commons.wikimedia.org/wiki/File:Wilhelmina_Park.JPG" rel="noopener">CC BY-SA 3.0</a></span>
+      </div>
+    </div>
+  </div>
+</footer>

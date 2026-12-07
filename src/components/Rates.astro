@@ -1,0 +1,15 @@
+---
+import type { Lang } from '../data/site';
+import { rates, ratesYear } from '../data/site';
+interface Props { lang: Lang; keys?: number[] }
+const { lang, keys } = Astro.props;
+const rows = keys ? keys.map((i) => rates[i]) : rates;
+---
+<table class="rates">
+  <caption>{lang === 'nl' ? `Tarieven ${ratesYear}, als u zelf betaalt` : `Rates ${ratesYear}, if you pay yourself`}</caption>
+  <tbody>
+    {rows.map((x) => (
+      <tr><th scope="row">{x.label[lang]}</th><td>€&nbsp;{lang === 'nl' ? x.price : x.price.replace(',', '.')}</td></tr>
+    ))}
+  </tbody>
+</table>

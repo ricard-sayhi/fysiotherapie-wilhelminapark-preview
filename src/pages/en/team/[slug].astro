@@ -1,0 +1,9 @@
+---
+import V from '../../../views/Person.astro';
+import { team } from '../../../data/site';
+export function getStaticPaths() {
+  return team.map((p) => ({ params: { slug: p.slug }, props: { person: p } }));
+}
+const { person } = Astro.props;
+---
+<V lang="en" person={person} />

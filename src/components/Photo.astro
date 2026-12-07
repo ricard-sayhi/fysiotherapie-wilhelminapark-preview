@@ -1,0 +1,49 @@
+---
+// One way to put a photograph on the page: AVIF/WebP/JPEG at the widths the layout needs,
+// explicit dimensions (no layout shift), lazy unless it is the hero.
+import { Picture, getImage } from 'astro:assets';
+import type { PhotoKey } from '../data/site';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const get = (key: PhotoKey) => {
+  const hit = Object.entries(files).find(([p]) => p.endsWith(`/${key}.jpg`));
+  if (!hit) throw new Error(`photo missing: ${key}`);
+  return hit[1].default;
+};
+
+interface Props {
+  name: PhotoKey;
+  alt: string;
+  sizes?: string;
+  priority?: boolean;
+  class?: string;
+  position?: string;
+  widths?: number[];
+  attrs?: Record<string, string | boolean>;
+  quality?: number;
+}
+const { name, alt, sizes = '(max-width: 960px) 100vw, 50vw', priority = false, class: cls = '', position, widths = [480, 768, 1080, 1440], attrs = {}, quality } = Astro.props;
+const src = get(name);
+const w = widths.filter((x) => x <= src.width);
+if (!w.length) w.push(src.width);
+// Stand-in photographs (not the practice's own) are marked for the handoff report.
+const standIn = name === 'wilhelminapark-vijver';
+// A 24px copy of the photograph as the frame's ground: while the full image loads, the frame
+// shows the photograph's own colours and shapes, never an empty block.
+const lqip = await getImage({ src, width: 24, format: 'webp', quality: 40 });
+---
+<div class={`photo ${cls}`} {...attrs} data-source={standIn ? 'stand-in' : 'client'} style={`background-image: url(${lqip.src})`}>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={w}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="jpg"
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority && widths[0] !== 480 ? 'high' : 'auto'}
+    style={position ? `object-position:${position}` : undefined}
+    quality={quality ?? (priority ? 62 : 70)}
+  />
+</div>

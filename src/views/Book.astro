@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import Roll from '../components/Roll.astro';
+import Hours from '../components/Hours.astro';
+import Photo from '../components/Photo.astro';
+import type { Lang, T } from '../data/site';
+import { practice, team, photoAlt } from '../data/site';
+import { r } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (o: T) => o[lang];
+const c = {
+  title: { nl: 'Afspraak maken bij de fysiotherapeut in Utrecht', en: 'Book a physiotherapy appointment in Utrecht' },
+  desc: {
+    nl: 'Maak een afspraak bij Fysiotherapie Wilhelminapark: bel 06 27 59 31 45, mail, of vraag een terugbelverzoek aan. Zonder verwijzing welkom.',
+    en: 'Book at Fysiotherapie Wilhelminapark: call 06 27 59 31 45, e-mail, or request a call back. No referral needed.',
+  },
+  h1: { nl: 'Afspraak bij Fysiotherapie Wilhelminapark', en: 'Book at Fysiotherapie Wilhelminapark' },
+  lede: {
+    nl: 'Bellen is het snelst. Komt dat nu niet uit, laat dan uw naam en nummer achter en we bellen u terug.',
+    en: 'Calling is quickest. If that does not suit you now, leave your name and number and we will call you back.',
+  },
+  callH: { nl: 'Bellen of mailen', en: 'Call or e-mail' },
+  callP: {
+    nl: 'Neemt niemand op, dan zijn we waarschijnlijk aan het behandelen. Probeer het later nog eens, of vraag hierboven een terugbelverzoek aan.',
+    en: 'If nobody answers we are probably with a patient. Try again a little later, or request a call back above.',
+  },
+  formH: { nl: 'Terugbelverzoek', en: 'Call-back request' },
+  formP: {
+    nl: 'Vraag hier alleen om een afspraak. Uw klacht bespreken we aan de telefoon of in de praktijk, niet via dit formulier.',
+    en: 'Use this form only to ask for an appointment. We discuss your complaint by phone or at the practice, not through this form.',
+  },
+  name: { nl: 'Naam', en: 'Name' },
+  contact: { nl: 'Telefoonnummer of e-mailadres', en: 'Phone number or e-mail address' },
+  contactHint: { nl: 'Hierop nemen we contact met u op.', en: 'We will contact you on this.' },
+  moment: { nl: 'Wanneer komt het u uit?', en: 'When suits you?' },
+  morning: { nl: 'Ochtend', en: 'Morning' },
+  afternoon: { nl: 'Middag', en: 'Afternoon' },
+  evening: { nl: 'Donderdagavond', en: 'Thursday evening' },
+  therapist: { nl: 'Voorkeur voor een therapeut', en: 'Preferred therapist' },
+  none: { nl: 'Geen voorkeur', en: 'No preference' },
+  submit: { nl: 'Vraag terugbellen aan', en: 'Request a call back' },
+  privacy: {
+    nl: 'We gebruiken uw gegevens alleen om u terug te bellen en bewaren ze niet langer dan nodig.',
+    en: 'We use your details only to call you back and keep them no longer than needed.',
+  },
+};
+const messages = {
+  name: lang === 'nl' ? 'Vul uw naam in.' : 'Fill in your name.',
+  contact: lang === 'nl' ? 'Vul een telefoonnummer of e-mailadres in waarop we u kunnen bereiken.' : 'Fill in a phone number or e-mail address where we can reach you.',
+  busy: lang === 'nl' ? 'Bezig met versturen…' : 'Sending…',
+  sent: lang === 'nl' ? 'Uw terugbelverzoek is verstuurd. We bellen u binnen openingstijden terug.' : 'Your call-back request has been sent. We will call you back during opening hours.',
+  failed: lang === 'nl' ? 'Versturen lukte niet. Bel ons op 06 27 59 31 45.' : 'Sending failed. Please call us on 06 27 59 31 45.',
+  mailOpened: lang === 'nl' ? 'Uw e-mailprogramma opent met dit verzoek. Verstuur het daar.' : 'Your e-mail program opens with this request. Send it from there.',
+  subject: lang === 'nl' ? 'Terugbelverzoek via de website' : 'Call-back request from the website',
+  mailIntro: lang === 'nl' ? 'Graag word ik teruggebeld voor een afspraak.' : 'Please call me back to book an appointment.',
+  labelName: t(c.name),
+  labelContact: t(c.contact),
+  labelMoment: t(c.moment),
+};
+const crumbs = [{ name: t(c.h1), href: r('book', lang) }];
+---
+<Base lang={lang} title={t(c.title)} description={t(c.desc)} crumbs={crumbs} close={false}>
+  <section class="page-hero" aria-labelledby="page-h">
+    <div class="container grid page-hero__grid">
+      <div class="page-hero__text" data-enter>
+        <h1 id="page-h" class="h-display">{t(c.h1)}</h1>
+        <p class="lead">{t(c.lede)}</p>
+        <div class="actions" data-hero-actions>
+          <a class="btn" href="tel:+31627593145"><Roll text={`${lang === 'nl' ? 'Bel' : 'Call'} ${practice.phone}`} /></a>
+          <a class="btn btn--line" href={`mailto:${practice.email}?subject=${encodeURIComponent(lang === 'nl' ? 'Afspraak maken' : 'Booking an appointment')}`}><Roll text={lang === 'nl' ? 'Mail de praktijk' : 'E-mail the practice'} /></a>
+          {practice.bookingUrl && <a class="btn btn--line" href={practice.bookingUrl} rel="noopener">{lang === 'nl' ? 'Plan online' : 'Book online'}</a>}
+        </div>
+      </div>
+      <div class="page-hero__media"><Photo name="bureau-fanny" alt={photoAlt['bureau-fanny'][lang]} priority sizes="(max-width: 960px) 100vw, 32vw" widths={[480, 720, 960]} attrs={{ 'data-sash': true }} /></div>
+    </div>
+  </section>
+
+  <section class="section section--s section--paper2" aria-labelledby="form-h">
+    <div class="container grid split">
+      <div class="split__side">
+        <h2 id="form-h" class="h-section">{t(c.formH)}</h2>
+        <p>{t(c.formP)}</p>
+      </div>
+      <div class="split__main">
+        <form class="form" novalidate data-request-form data-endpoint={practice.formEndpoint} data-mailto={practice.email} data-messages={JSON.stringify(messages)} action={practice.formEndpoint || `mailto:${practice.email}?subject=${encodeURIComponent(messages.subject)}`} method="post" enctype={practice.formEndpoint ? undefined : "text/plain"}>
+          <div class="field">
+            <label for="f-naam">{t(c.name)}</label>
+            <input id="f-naam" name="naam" type="text" autocomplete="name" required aria-describedby="e-naam" />
+            <p class="field__error" id="e-naam" data-error-for="naam" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-contact">{t(c.contact)}</label>
+            <p class="hint" id="h-contact">{t(c.contactHint)}</p>
+            <input id="f-contact" name="contact" type="text" autocomplete="tel" inputmode="text" required aria-describedby="h-contact e-contact" />
+            <p class="field__error" id="e-contact" data-error-for="contact" aria-live="polite"></p>
+          </div>
+          <fieldset class="field">
+            <legend>{t(c.moment)}</legend>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="moment" value={t(c.morning)} /><span>{t(c.morning)}</span></label>
+              <label class="choice"><input type="checkbox" name="moment" value={t(c.afternoon)} /><span>{t(c.afternoon)}</span></label>
+              <label class="choice"><input type="checkbox" name="moment" value={t(c.evening)} /><span>{t(c.evening)}</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="f-therapeut">{t(c.therapist)}</label>
+            <select id="f-therapeut" name="therapeut">
+              <option>{t(c.none)}</option>
+              {team.map((p) => <option>{p.name}</option>)}
+            </select>
+          </div>
+          <div class="stack">
+            <button class="btn" type="submit"><Roll text={t(c.submit)} /></button>
+            <p class="form__status" data-status role="status" aria-live="polite"></p>
+            <p class="muted small">{t(c.privacy)} <a class="link" href={r('privacy', lang)}>{lang === 'nl' ? 'Privacyverklaring' : 'Privacy statement'}</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--s" aria-labelledby="call-h">
+    <div class="container grid split">
+      <div class="split__side">
+        <h2 id="call-h" class="h-section">{t(c.callH)}</h2>
+        <p class="muted">{t(c.callP)}</p>
+      </div>
+      <div class="split__main stack-lg">
+        <p class="address"><a class="link" href="tel:+31627593145">{practice.phone}</a></p>
+        <p><a class="link" href={`mailto:${practice.email}`}>{practice.email}</a></p>
+        <Hours lang={lang} />
+      </div>
+    </div>
+  </section>
+</Base>

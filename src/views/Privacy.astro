@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../data/site';
+import { practice } from '../data/site';
+import { r } from '../data/i18n';
+
+// CLIENT: have this statement checked against the practice's own AVG register before launch.
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const nl = lang === 'nl';
+const crumbs = [{ name: nl ? 'Privacyverklaring' : 'Privacy statement', href: r('privacy', lang) }];
+const mail = `<a href="mailto:${practice.email}">${practice.email}</a>`;
+const ap = nl
+  ? '<a href="https://autoriteitpersoonsgegevens.nl/" rel="noopener">Autoriteit Persoonsgegevens</a>'
+  : '<a href="https://autoriteitpersoonsgegevens.nl/en" rel="noopener">Autoriteit Persoonsgegevens</a>';
+const parts: { h: string; p: string[] }[] = nl
+  ? [
+      { h: 'Wat deze website verzamelt', p: ['Geen cookies, geen analyse- en geen advertentiediensten. Daarom is er geen cookiemelding.', 'De server houdt technische gegevens bij, zoals IP-adres en tijdstip, om de site veilig te houden. We volgen u er niet mee.'] },
+      { h: 'Terugbelverzoek, e-mail en telefoon', p: ['Uw naam, telefoonnummer of e-mailadres en uw voorkeursmoment gebruiken we alleen om een afspraak te maken. Grondslag: uw verzoek om zorg.', 'We bewaren een terugbelverzoek niet langer dan nodig om u in te plannen.'] },
+      { h: 'Geen medische gegevens online', p: ['Stuur geen medische gegevens via het formulier, e-mail of WhatsApp. Uw klacht bespreken we aan de telefoon of in de praktijk.'] },
+      { h: 'Uw dossier in de praktijk', p: ['Wordt u behandeld, dan houden we een medisch dossier bij in ons beveiligde praktijksysteem, zoals de WGBO voorschrijft: in principe 20 jaar.', 'Het valt onder ons beroepsgeheim. We delen het alleen met uw toestemming of als de wet dat vraagt, zoals voor de declaratie bij uw verzekeraar.'] },
+      { h: 'Wie uw gegevens verwerkt', p: ['Verwerkers met een verwerkersovereenkomst: de hostingpartij van de website, onze e-mailaanbieder en de leverancier van het praktijksysteem.'] },
+      { h: 'Uw rechten', p: [`U mag uw gegevens inzien, laten corrigeren of laten verwijderen, voor zover de wet dat toestaat. Mail naar ${mail}.`, `Een klacht over hoe we met uw gegevens omgaan kunt u indienen bij de ${ap}.`] },
+    ]
+  : [
+      { h: 'What this website collects', p: ['No cookies, no analytics and no advertising services, so there is no cookie banner.', 'The server keeps technical data such as IP address and time to keep the site secure. We do not track you with it.'] },
+      { h: 'Call-back requests, e-mail and phone', p: ['We use your name, phone number or e-mail address and preferred time only to book an appointment. Legal basis: your request for care.', 'We keep a call-back request no longer than needed to schedule you.'] },
+      { h: 'No medical details online', p: ['Please do not send medical details through the form, e-mail or WhatsApp. We discuss your complaint by phone or at the practice.'] },
+      { h: 'Your record at the practice', p: ['If you are treated, we keep a medical record in our secure practice system, as Dutch law (the WGBO) requires: in principle for 20 years.', 'It is covered by our professional confidentiality. We share it only with your consent or when the law requires it, such as billing your insurer.'] },
+      { h: 'Who processes your data', p: ['Processors with a data processing agreement: the website host, our e-mail provider and the supplier of our practice system.'] },
+      { h: 'Your rights', p: [`You may see, correct or delete your data where the law allows. E-mail ${mail}.`, `You can complain about how we handle your data to the Dutch Data Protection Authority, the ${ap}.`] },
+    ];
+const updated = nl ? 'Bijgewerkt op 6 december 2026' : 'Updated 6 December 2026';
+---
+<Base lang={lang} title={nl ? 'Privacyverklaring' : 'Privacy statement'} description={nl ? 'Hoe Fysiotherapie Wilhelminapark omgaat met uw persoonsgegevens, via de website en in de praktijk.' : 'How Fysiotherapie Wilhelminapark handles your personal data, on the website and at the practice.'} crumbs={crumbs}>
+  <section class="page-hero page-hero--wide" aria-labelledby="page-h">
+    <div class="container grid page-hero__grid">
+      <div class="page-hero__text" data-enter>
+        <h1 id="page-h" class="h-display">{nl ? 'Privacyverklaring' : 'Privacy statement'}</h1>
+        <p class="lead">{nl ? `${practice.name}, ${practice.street}, ${practice.postcode} ${practice.city}, is verantwoordelijk voor deze gegevens.` : `${practice.name}, ${practice.street}, ${practice.postcode} ${practice.city}, is responsible for this data.`}</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--s" aria-labelledby="pv-h">
+    <div class="container grid split">
+      <div class="split__side"><h2 id="pv-h" class="h-section">{nl ? 'Uw gegevens' : 'Your data'}</h2></div>
+      <div class="split__main faq">
+        {parts.map((part) => (
+          <details class="faq__item">
+            <summary><h3 class="h-title">{part.h}</h3></summary>
+            {part.p.map((t) => <p set:html={t} />)}
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section section--s" aria-label={updated}>
+    <div class="container"><p class="muted small">{updated}</p></div>
+  </section>
+</Base>

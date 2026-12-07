@@ -1,0 +1,62 @@
+---
+import type { Lang } from '../data/site';
+import { r, twin, ui, type RouteKey } from '../data/i18n';
+import Roll from './Roll.astro';
+
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const other: Lang = lang === 'nl' ? 'en' : 'nl';
+const links: { key: RouteKey; label: string }[] = [
+  { key: 'complaints', label: ui.nav.complaints[lang] },
+  { key: 'pregnancy', label: ui.nav.pregnancy[lang] },
+  { key: 'team', label: ui.nav.team[lang] },
+  { key: 'costs', label: ui.nav.costs[lang] },
+  { key: 'contact', label: ui.nav.contact[lang] },
+];
+// A section is current when the path sits inside it (a complaint page lights "Klachten").
+const current = (key: RouteKey) => {
+  const href = r(key, lang);
+  if (path === href) return 'page';
+  if (path.startsWith(href) && href !== r('home', lang)) return 'true';
+  if (key === 'pregnancy' && path === r('zwangerfit', lang)) return 'true';
+  return undefined;
+};
+const menuLinks: { key: RouteKey; label: string }[] = [
+  ...links.slice(0, 4),
+  { key: 'firstVisit', label: ui.footer.firstVisit[lang] },
+  { key: 'contact', label: ui.nav.contact[lang] },
+];
+---
+<header class="nav site-header" data-header>
+  <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__pane"></div></div>
+  <div class="wrap container site-header__in">
+    <a class="skip-link" href="#main">{ui.skip[lang]}</a>
+    <a class="wordmark wordmark--line" href={r('home', lang)}>Fysiotherapie Wilhelminapark</a>
+    <nav class="nav" aria-label={lang === 'nl' ? 'Hoofdmenu' : 'Main menu'}>
+      <ul class="nav__list">
+        {links.map((l) => (
+          <li><a class="nav__link" href={r(l.key, lang)} aria-current={current(l.key)}>{l.label}</a></li>
+        ))}
+      </ul>
+      <a class="lang" href={twin(path, other)} hreflang={other} lang={other}>{ui.switchTo[lang]}</a>
+      <a class="btn" href={r('book', lang)}><Roll text={ui.book[lang]} /></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>{ui.menu[lang]}</button>
+    </nav>
+  </div>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label={ui.menu[lang]} hidden data-menu>
+  <div class="menu__top">
+    <a class="wordmark" href={r('home', lang)}><span>Fysiotherapie</span> <span>Wilhelminapark</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="true" aria-controls="menu" data-menu-close>{ui.close[lang]}</button>
+  </div>
+  <ul class="menu__list">
+    {[...new Map(menuLinks.map((l) => [l.key, l])).values()].map((l) => (
+      <li><a href={r(l.key, lang)} aria-current={current(l.key)}>{l.label}</a></li>
+    ))}
+  </ul>
+  <div class="menu__foot">
+    <a class="btn" href={r('book', lang)}>{ui.book[lang]}</a>
+    <a class="btn btn--line" href="tel:+31627593145">{ui.call[lang]}</a>
+    <a class="lang" href={twin(path, other)} hreflang={other} lang={other}>{ui.switchTo[lang]}</a>
+  </div>
+</div>
+</header>
