@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "preview:publish": "sh scripts/publish-preview.sh"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
